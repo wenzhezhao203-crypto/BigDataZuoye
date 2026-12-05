@@ -1,0 +1,32 @@
+"""Orchestrate character retrieval, prompt construction, memory, and reply."""
+
+from __future__ import annotations
+
+from roleplay.characters import Character
+from roleplay.conversations import Conversation, ConversationStore, Message
+from roleplay.prompts import build_system_prompt
+from roleplay.providers.base import ChatProvider
+from roleplay.retrieval import KnowledgeBase, SearchResult
+
+
+class RoleplayService:
+    def __init__(self, characters: dict[str, Character], knowledge: KnowledgeBase, provider: ChatProvider):
+        self.characters = characters
+        self.knowledge = knowledge
+        self.provider = provider
+        self.conversations = ConversationStore()
+
+    def respond(self, user_id: str, character_id: str, user_message: str) -> tuple[Conversation, str, list[SearchResult]]:
+        text = user_message.strip()
+        if not text:
+            raise ValueError("请输入内容后再发送。")
+        if character_id not in self.characters:
+            raise KeyError(f"Unknown character: {character_id}")
+        conversation = self.conversations.get_or_create(user_id, character_id)
+        memories = self.knowledge.search(character_id, text)
+        prompt = build_system_prompt(self.characters[character_id], memories)
+        history = self.conversations.history(conversation)
+        answer = self.provider.reply(prompt, history, text)
+        conversation.messages.extend([Message("user", text), Message("assistant", answer)])
+        conversation.topic = text[:80]
+        return conversation, answer, memories

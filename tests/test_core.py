@@ -1,0 +1,102 @@
+from pathlib import Path
+
+import pytest
+
+from roleplay.characters import load_characters
+from roleplay.conversations import ConversationStore, Message
+from roleplay.prompts import build_system_prompt
+from roleplay.providers import DeepSeekProvider, DemoProvider
+from roleplay.retrieval import KnowledgeBase
+from roleplay.service import RoleplayService
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def make_service(provider=None):
+    characters = load_characters(ROOT / "data")
+    knowledge = KnowledgeBase(characters)
+    return RoleplayService(characters, knowledge, provider or DemoProvider())
+
+
+def test_all_characters_have_separate_knowledge_and_profiles():
+    characters = load_characters(ROOT / "data")
+    assert len(characters) >= 5
+    assert all(character.knowledge_file.is_file() for character in characters.values())
+    assert len({character.knowledge_file for character in characters.values()}) == len(characters)
+
+
+def test_retrieval_is_character_scoped_and_returns_sources():
+    characters = load_characters(ROOT / "data")
+    knowledge = KnowledgeBase(characters)
+    results = knowledge.search("lin_zhixia", "数据分析 如何拆解问题", limit=2)
+    assert results
+    assert all(item.chunk.character_id == "lin_zhixia" for item in results)
+    assert results[0].chunk.source
+
+
+def test_prompt_contains_character_boundaries_and_retrieved_notes():
+    characters = load_characters(ROOT / "data")
+    knowledge = KnowledgeBase(characters)
+    matches = knowledge.search("lin_zhixia", "数据分析")
+    prompt = build_system_prompt(characters["lin_zhixia"], matches)
+    assert characters["lin_zhixia"].name in prompt
+    assert "行为边界" in prompt
+    assert matches[0].chunk.title in prompt
+
+
+def test_service_keeps_character_conversations_separate():
+    service = make_service()
+    _, first, _ = service.respond("demo", "lin_zhixia", "你好")
+    _, second, _ = service.respond("demo", "zhou_yuan", "你好")
+    assert "林知夏" in first
+    assert "周远" in second
+    lin_conversation = service.conversations.get_or_create("demo", "lin_zhixia")
+    assert len(lin_conversation.messages) == 2
+    assert lin_conversation.messages[0].content == "你好"
+
+
+def test_provider_receives_previous_turns():
+    class CaptureProvider:
+        name = "capture"
+
+        def __init__(self):
+            self.history = None
+
+        def reply(self, system_prompt, history, user_message):
+            self.history = history
+            return "收到"
+
+    provider = CaptureProvider()
+    service = make_service(provider)
+    service.respond("demo", "lin_zhixia", "第一问")
+    service.respond("demo", "lin_zhixia", "第二问")
+    assert [message["content"] for message in provider.history] == ["第一问", "收到"]
+
+
+def test_new_and_clear_conversation():
+    store = ConversationStore()
+    old = store.get_or_create("u", "lin_zhixia")
+    old.messages.append(Message("user", "旧内容"))
+    new = store.new("u", "lin_zhixia")
+    assert new.id != old.id and not new.messages
+    cleared = store.clear("u", "lin_zhixia")
+    assert not cleared.messages
+    assert old.messages[0].content == "旧内容"
+
+
+def test_conversations_are_isolated_between_users():
+    store = ConversationStore()
+    first_user = store.get_or_create("user-a", "lin_zhixia")
+    first_user.messages.append(Message("user", "私有内容"))
+    second_user = store.get_or_create("user-b", "lin_zhixia")
+    assert second_user.id != first_user.id
+    assert not second_user.messages
+    assert store.list_for("user-b", "lin_zhixia") == [second_user]
+    with pytest.raises(KeyError):
+        store.select("user-b", "lin_zhixia", first_user.id)
+
+
+def test_deepseek_provider_requires_a_key():
+    with pytest.raises(ValueError, match="DEEPSEEK_API_KEY"):
+        DeepSeekProvider(api_key="")
