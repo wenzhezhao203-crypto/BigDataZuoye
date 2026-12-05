@@ -175,7 +175,7 @@ def build_app() -> gr.Blocks:
                 )
         demo.load(_initialize, inputs=[character, user_state], outputs=[chatbot, sessions])
         character.change(_select_character, inputs=[character, user_state], outputs=[card, chatbot, sources, textbox, sessions])
-        sessions.change(_select_session, inputs=[sessions, character, user_state], outputs=chatbot)
+        sessions.input(_select_session, inputs=[sessions, character, user_state], outputs=chatbot)
         send.click(_send_message, inputs=[textbox, character, user_state], outputs=[textbox, chatbot, sources, sessions])
         textbox.submit(_send_message, inputs=[textbox, character, user_state], outputs=[textbox, chatbot, sources, sessions])
         new_button.click(_new_chat, inputs=[character, user_state], outputs=[chatbot, sources, sessions])
