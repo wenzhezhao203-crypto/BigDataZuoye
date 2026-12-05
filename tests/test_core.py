@@ -35,6 +35,15 @@ def test_retrieval_is_character_scoped_and_returns_sources():
     assert results[0].chunk.source
 
 
+def test_retrieval_uses_bm25_scores_and_ranks_matching_terms():
+    characters = load_characters(ROOT / "data")
+    knowledge = KnowledgeBase(characters)
+    results = knowledge.search("lin_zhixia", "因果关系 相关性", limit=3)
+    assert results
+    assert results[0].score > 0
+    assert "因果" in results[0].chunk.text or "相关" in results[0].chunk.text
+
+
 def test_prompt_contains_character_boundaries_and_retrieved_notes():
     characters = load_characters(ROOT / "data")
     knowledge = KnowledgeBase(characters)

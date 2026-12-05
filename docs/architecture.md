@@ -12,7 +12,7 @@
 ## 模块边界
 
 - `roleplay/characters.py` 读取并校验角色卡。
-- `roleplay/retrieval.py` 实现中文字符 n-gram 与英文词项的轻量本地检索。
+- `roleplay/retrieval.py` 实现按角色隔离的 BM25 检索，返回知识片段、来源和 BM25 分数。
 - `roleplay/prompts.py` 组装角色约束和知识上下文。
 - `roleplay/conversations.py` 管理 JSON 持久化会话、消息和活跃会话索引。
 - `roleplay/providers/` 定义演示 Provider 和 DeepSeek OpenAI-compatible Provider。
@@ -23,4 +23,4 @@
 
 会话数据保存在 `data/conversations.json`，以会话 ID 区分记录，并保留用户与角色归属、消息、主题和活跃会话索引。文件以原子替换方式更新。浏览器用 `gr.BrowserState` 在本地存储匿名用户标识，刷新或服务重启后可找回该用户的历史会话。该 JSON 文件已加入 Git 忽略规则。
 
-检索采用无外部模型依赖的关键词相关度基线。模型微调不属于当前版本，后续训练模型可通过 Provider 接口接入。
+检索采用按角色独立索引的 BM25。中文使用单字、二字和三字片段，英文使用词项，BM25 使用 `k1=1.5` 和 `b=0.75`。模型微调不属于当前版本，后续训练模型可通过 Provider 接口接入。
