@@ -24,7 +24,12 @@ if os.getenv("DEEPSEEK_API_KEY"):
     PROVIDER = DeepSeekProvider()
 else:
     PROVIDER = DemoProvider()
-SERVICE = RoleplayService(CHARACTERS, KNOWLEDGE, PROVIDER)
+SERVICE = RoleplayService(
+    CHARACTERS,
+    KNOWLEDGE,
+    PROVIDER,
+    conversation_path=BASE_DIR / "data" / "conversations.json",
+)
 
 CSS = """
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap');
@@ -98,10 +103,12 @@ def _select_character(character_id: str, user_id: str):
 
 
 def _initialize(character_id: str, user_id: str):
+    user_id = user_id or uuid.uuid4().hex
     conversation = SERVICE.conversations.get_or_create(user_id, character_id)
     return (
         _history(character_id, user_id),
         gr.update(choices=_session_choices(character_id, user_id), value=conversation.id),
+        user_id,
     )
 
 
@@ -131,16 +138,14 @@ def _send_message(message: str, character_id: str, user_id: str):
         return "", SERVICE.conversations.history(conversation), _sources_html(sources), gr.update(choices=_session_choices(character_id, user_id), value=conversation.id)
     except ProviderError as exc:
         conversation = SERVICE.conversations.get_or_create(user_id, character_id)
+        SERVICE.conversations.append_turn(conversation, message.strip(), str(exc))
         current = SERVICE.conversations.history(conversation)
-        current.append({"role": "user", "content": message.strip()})
-        current.append({"role": "assistant", "content": str(exc)})
         return "", current, _sources_html([]), gr.update(choices=_session_choices(character_id, user_id), value=conversation.id)
     except Exception:
         # Do not leak stack traces or configuration values into the chat.
         conversation = SERVICE.conversations.get_or_create(user_id, character_id)
+        SERVICE.conversations.append_turn(conversation, message.strip(), "处理消息时遇到问题，请重试。")
         current = SERVICE.conversations.history(conversation)
-        current.append({"role": "user", "content": message.strip()})
-        current.append({"role": "assistant", "content": "处理消息时遇到问题，请重试。"})
         return "", current, _sources_html([]), gr.update(choices=_session_choices(character_id, user_id), value=conversation.id)
 
 
@@ -148,7 +153,7 @@ def build_app() -> gr.Blocks:
     choices = [(f"{character.name} · {character.title}", character_id) for character_id, character in CHARACTERS.items()]
     initial_id = next(iter(CHARACTERS))
     with gr.Blocks(title="星河角色会客厅", theme=gr.themes.Base(), css=CSS) as demo:
-        user_state = gr.State(value=lambda: uuid.uuid4().hex)
+        user_state = gr.BrowserState(default_value="", storage_key="roleplay-user-id")
         gr.HTML(
             '<div class="hero"><div><div class="eyebrow">PERSONA · KNOWLEDGE · CONVERSATION</div>'
             '<h1>星河角色会客厅</h1><p>选一位伙伴，沿着TA的故事与知识继续聊下去。</p></div>'
@@ -173,7 +178,7 @@ def build_app() -> gr.Blocks:
                     "**会话说明**\n\n切换角色会回到该角色最近使用的会话，可从历史会话列表中切换旧记录。清空会移除当前会话内容。\n\n**运行模式**\n\n"
                     + ("当前连接 DeepSeek API。" if isinstance(PROVIDER, DeepSeekProvider) else "当前为本地演示模式，可配置 API key 后启用 DeepSeek。")
                 )
-        demo.load(_initialize, inputs=[character, user_state], outputs=[chatbot, sessions])
+        demo.load(_initialize, inputs=[character, user_state], outputs=[chatbot, sessions, user_state])
         character.change(_select_character, inputs=[character, user_state], outputs=[card, chatbot, sources, textbox, sessions])
         sessions.input(_select_session, inputs=[sessions, character, user_state], outputs=chatbot)
         send.click(_send_message, inputs=[textbox, character, user_state], outputs=[textbox, chatbot, sources, sessions])

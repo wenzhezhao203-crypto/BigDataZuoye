@@ -6,5 +6,6 @@ __pycache__/
 *.py[cod]
 *.log
 data/conversations/
+data/conversations.json
 dist/
 build/

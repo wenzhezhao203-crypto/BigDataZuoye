@@ -2,19 +2,27 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from roleplay.characters import Character
-from roleplay.conversations import Conversation, ConversationStore, Message
+from roleplay.conversations import Conversation, ConversationStore
 from roleplay.prompts import build_system_prompt
 from roleplay.providers.base import ChatProvider
 from roleplay.retrieval import KnowledgeBase, SearchResult
 
 
 class RoleplayService:
-    def __init__(self, characters: dict[str, Character], knowledge: KnowledgeBase, provider: ChatProvider):
+    def __init__(
+        self,
+        characters: dict[str, Character],
+        knowledge: KnowledgeBase,
+        provider: ChatProvider,
+        conversation_path: Path | str | None = None,
+    ):
         self.characters = characters
         self.knowledge = knowledge
         self.provider = provider
-        self.conversations = ConversationStore()
+        self.conversations = ConversationStore(conversation_path)
 
     def respond(self, user_id: str, character_id: str, user_message: str) -> tuple[Conversation, str, list[SearchResult]]:
         text = user_message.strip()
@@ -27,6 +35,5 @@ class RoleplayService:
         prompt = build_system_prompt(self.characters[character_id], memories)
         history = self.conversations.history(conversation)
         answer = self.provider.reply(prompt, history, text)
-        conversation.messages.extend([Message("user", text), Message("assistant", answer)])
-        conversation.topic = text[:80]
+        self.conversations.append_turn(conversation, text, answer)
         return conversation, answer, memories

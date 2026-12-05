@@ -97,6 +97,23 @@ def test_conversations_are_isolated_between_users():
         store.select("user-b", "lin_zhixia", first_user.id)
 
 
+def test_json_store_restores_conversations_and_active_id(tmp_path):
+    storage_path = tmp_path / "conversations.json"
+    store = ConversationStore(storage_path)
+    conversation = store.get_or_create("browser-user", "lin_zhixia")
+    store.append_turn(conversation, "第一轮问题", "第一轮回答")
+    conversation_id = conversation.id
+
+    restored = ConversationStore(storage_path)
+    active_conversation = restored.get_or_create("browser-user", "lin_zhixia")
+    assert active_conversation.id == conversation_id
+    assert restored.history(active_conversation) == [
+        {"role": "user", "content": "第一轮问题"},
+        {"role": "assistant", "content": "第一轮回答"},
+    ]
+    assert restored.list_for("browser-user", "lin_zhixia")[0].id == conversation_id
+
+
 def test_deepseek_provider_requires_a_key():
     with pytest.raises(ValueError, match="DEEPSEEK_API_KEY"):
         DeepSeekProvider(api_key="")
