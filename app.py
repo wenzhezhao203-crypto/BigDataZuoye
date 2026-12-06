@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 
 from roleplay.characters import Character, load_characters
 from roleplay.retrieval import KnowledgeBase, SearchResult
-from roleplay.providers import DemoProvider, DeepSeekProvider, ProviderError
+from roleplay.providers import DemoProvider, DeepSeekProvider, LocalQwenProvider, ProviderError
 from roleplay.service import RoleplayService
 
 
@@ -20,7 +20,10 @@ BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 CHARACTERS = load_characters(BASE_DIR / "data")
 KNOWLEDGE = KnowledgeBase(CHARACTERS)
-if os.getenv("DEEPSEEK_API_KEY"):
+provider_mode = os.getenv("ROLEPLAY_PROVIDER", "").strip().lower()
+if provider_mode == "local":
+    PROVIDER = LocalQwenProvider()
+elif provider_mode == "deepseek" or (not provider_mode and os.getenv("DEEPSEEK_API_KEY")):
     PROVIDER = DeepSeekProvider()
 else:
     PROVIDER = DemoProvider()
@@ -176,7 +179,13 @@ def build_app() -> gr.Blocks:
                 sources = gr.HTML(_sources_html([]))
                 gr.Markdown(
                     "**会话说明**\n\n切换角色会回到该角色最近使用的会话，可从历史会话列表中切换旧记录。清空会移除当前会话内容。\n\n**运行模式**\n\n"
-                    + ("当前连接 DeepSeek API。" if isinstance(PROVIDER, DeepSeekProvider) else "当前为本地演示模式，可配置 API key 后启用 DeepSeek。")
+                    + (
+                        "当前连接本地 Qwen3-0.6B。"
+                        if isinstance(PROVIDER, LocalQwenProvider)
+                        else "当前连接 DeepSeek API。"
+                        if isinstance(PROVIDER, DeepSeekProvider)
+                        else "当前为本地演示模式，可配置 ROLEPLAY_PROVIDER 启用本地 Qwen。"
+                    )
                 )
         demo.load(_initialize, inputs=[character, user_state], outputs=[chatbot, sessions, user_state])
         character.change(_select_character, inputs=[character, user_state], outputs=[card, chatbot, sources, textbox, sessions])
