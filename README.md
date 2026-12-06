@@ -1,10 +1,10 @@
 # 星河角色会客厅
 
-一个以角色为入口的多轮对话演示系统。项目默认可在没有 API 凭据的情况下运行，使用本地演示回复验证界面、角色切换、会话记忆和知识检索。配置 DeepSeek API 后，系统通过相同的 Provider 接口生成真实模型回复。
+星河角色会客厅提供五位 CoSER 小说人物的多轮对话。可用本机 Qwen3-1.7B 的角色适配器生成回复，也可以用本地演示模式查看界面、会话和检索流程。
 
 ## 功能
 
-- 六个具有不同背景、语气和知识领域的角色。
+- 五个具有独立 QLoRA 适配器的角色。切换角色时会使用对应的人物设定和适配器。
 - 每个角色独立的角色卡和 Markdown 知识资料。
 - 基于 BM25 的本地中文知识检索，回复中可查看使用到的资料来源和相关度。
 - 按角色保存的多轮会话，记录写入本机 JSON，刷新网页或重启服务后仍可继续。
@@ -25,6 +25,10 @@ python app.py
 
 打开终端显示的本地地址即可使用。若 Windows 的 `python` 命令未安装或未加入 PATH，请使用已安装 Python 的完整路径执行相同命令。
 
+## 使用本地微调模型
+
+在 PowerShell 运行 `scripts/start_coser_personas.ps1` 启动本机推理服务，在启动 Gradio 的终端设置 `$env:ROLEPLAY_PROVIDER = "local"` 后运行 `python app.py`。准备数据和训练适配器的步骤见 [CoSER 五角色训练数据](docs/coser-personas.md)。
+
 ## 配置 DeepSeek
 
 在启动应用的终端中设置环境变量。PowerShell 示例：
@@ -43,8 +47,8 @@ python app.py
 ```text
 app.py                     Gradio 应用入口
 roleplay/                  对话编排、角色、检索、Provider 和会话
-data/characters/           角色卡 JSON
-data/knowledge/            各角色 Markdown 知识资料
+data/coser/characters/     五位 CoSER 角色的角色卡 JSON
+data/coser/knowledge/      各角色 Markdown 知识资料
 tests/                     自动化测试
 docs/                      架构、部署和演示说明
 ```
