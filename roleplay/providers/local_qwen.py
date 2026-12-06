@@ -11,19 +11,20 @@ from roleplay.providers.base import ProviderError
 
 
 class LocalQwenProvider:
-    name = "本地 Qwen3-1.7B + CoSER QLoRA"
+    name = "本地 Qwen3-1.7B · 角色 QLoRA"
 
     def __init__(self, base_url: str | None = None, model: str | None = None, timeout: float = 120):
         self.base_url = (base_url or os.getenv("LOCAL_QWEN_BASE_URL", "http://127.0.0.1:8000")).rstrip("/")
         self.model = model or os.getenv("LOCAL_QWEN_MODEL", "qwen3-1.7b-coser-qlora")
         self.timeout = timeout
 
-    def reply(self, system_prompt: str, history: list[dict[str, str]], user_message: str) -> str:
+    def reply(self, system_prompt: str, history: list[dict[str, str]], user_message: str, *, model: str | None = None) -> str:
+        requested_model = model or self.model
         messages = [{"role": "system", "content": system_prompt}]
         messages.extend(history[-12:])
         messages.append({"role": "user", "content": user_message})
         body = json.dumps(
-            {"model": self.model, "messages": messages, "temperature": 0.7, "max_tokens": 512},
+            {"model": requested_model, "messages": messages, "temperature": 0.7, "max_tokens": 256},
             ensure_ascii=False,
         ).encode("utf-8")
         request = urllib.request.Request(
@@ -35,6 +36,8 @@ class LocalQwenProvider:
         try:
             with urllib.request.urlopen(request, timeout=self.timeout) as response:
                 result = json.loads(response.read().decode("utf-8"))
+            if model and result.get("model") != model:
+                raise ProviderError("本地服务未返回该角色的专属模型，请检查角色推理服务。")
             answer = result["choices"][0]["message"]["content"]
             if not isinstance(answer, str) or not answer.strip():
                 raise ProviderError("本地 Qwen 返回了空回复，请重试。")

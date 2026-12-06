@@ -8,6 +8,7 @@ from roleplay.characters import Character
 from roleplay.conversations import Conversation, ConversationStore
 from roleplay.prompts import build_system_prompt
 from roleplay.providers.base import ChatProvider
+from roleplay.providers.local_qwen import LocalQwenProvider
 from roleplay.retrieval import KnowledgeBase, SearchResult
 
 
@@ -34,6 +35,9 @@ class RoleplayService:
         memories = self.knowledge.search(character_id, text)
         prompt = build_system_prompt(self.characters[character_id], memories)
         history = self.conversations.history(conversation)
-        answer = self.provider.reply(prompt, history, text)
+        if isinstance(self.provider, LocalQwenProvider) and self.characters[character_id].model_id:
+            answer = self.provider.reply(prompt, history, text, model=self.characters[character_id].model_id)
+        else:
+            answer = self.provider.reply(prompt, history, text)
         self.conversations.append_turn(conversation, text, answer)
         return conversation, answer, memories

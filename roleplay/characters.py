@@ -21,6 +21,8 @@ class Character:
     greeting: str
     accent: str
     knowledge_file: Path
+    canonical_name: str = ""
+    model_id: str = ""
 
     @property
     def description(self) -> str:
@@ -56,6 +58,8 @@ def load_characters(data_dir: Path | str | None = None) -> dict[str, Character]:
             greeting=raw["greeting"],
             accent=raw["accent"],
             knowledge_file=knowledge_file,
+            canonical_name=raw.get("canonical_name", ""),
+            model_id=raw.get("model_id", ""),
         )
     if not characters:
         raise ValueError(f"No character profiles found in {profiles_dir}")

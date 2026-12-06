@@ -18,7 +18,7 @@ from roleplay.service import RoleplayService
 
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
-CHARACTERS = load_characters(BASE_DIR / "data")
+CHARACTERS = load_characters(BASE_DIR / "data" / "coser")
 KNOWLEDGE = KnowledgeBase(CHARACTERS)
 provider_mode = os.getenv("ROLEPLAY_PROVIDER", "").strip().lower()
 if provider_mode == "local":
@@ -208,7 +208,7 @@ def _send_message(message: str, character_id: str, user_id: str):
 
 def build_app() -> gr.Blocks:
     choices = [(f"{character.name} · {character.title}", character_id) for character_id, character in CHARACTERS.items()]
-    initial_id = next(iter(CHARACTERS))
+    initial_id = "harry_dresden"
     with gr.Blocks(title="星河角色会客厅", theme=gr.themes.Base(), css=CSS) as demo:
         user_state = gr.BrowserState(default_value="", storage_key="roleplay-user-id")
         gr.HTML(

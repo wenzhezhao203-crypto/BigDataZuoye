@@ -5,7 +5,7 @@ import pytest
 from roleplay.characters import load_characters
 from roleplay.conversations import ConversationStore, Message
 from roleplay.prompts import build_system_prompt
-from roleplay.providers import DeepSeekProvider, DemoProvider
+from roleplay.providers import DeepSeekProvider, DemoProvider, LocalQwenProvider
 from roleplay.retrieval import KnowledgeBase
 from roleplay.service import RoleplayService
 
@@ -126,3 +126,29 @@ def test_json_store_restores_conversations_and_active_id(tmp_path):
 def test_deepseek_provider_requires_a_key():
     with pytest.raises(ValueError, match="DEEPSEEK_API_KEY"):
         DeepSeekProvider(api_key="")
+
+
+def test_coser_cast_routes_each_character_to_its_own_adapter(monkeypatch):
+    import json
+    from io import BytesIO
+
+    characters = load_characters(ROOT / "data" / "coser")
+    provider = LocalQwenProvider(base_url="http://127.0.0.1:8000")
+    service = RoleplayService(characters, KnowledgeBase(characters), provider)
+    requests = []
+
+    def respond(request, timeout):
+        payload = json.loads(request.data)
+        requests.append(payload)
+        return BytesIO(json.dumps({
+            "model": payload["model"],
+            "choices": [{"message": {"content": "In character."}}],
+        }).encode())
+
+    monkeypatch.setattr("roleplay.providers.local_qwen.urllib.request.urlopen", respond)
+    assert len(characters) == 5
+    for role, character in characters.items():
+        _, answer, _ = service.respond("smoke", role, "Introduce yourself.")
+        assert answer == "In character."
+        assert requests[-1]["model"] == f"coser-{role}"
+        assert character.canonical_name in requests[-1]["messages"][0]["content"]

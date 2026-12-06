@@ -15,3 +15,9 @@
 复现时，将仓库中的两个 `scripts` 文件放到 `D:\SFT\scripts`，用该目录下已安装 `requests` 和 `tokenizers` 的虚拟环境先运行 `fetch_coser_books.py`，再运行 `build_coser_personas.py`。构建依赖 `D:\SFT\models\Qwen3-1.7B\tokenizer.json`。每份数据的来源文件记录书名、情节与轮次，`manifest.json` 汇总样本和场景数量。训练与验证按 CoSER 的逐书情节切分，并检查回复和场景的哈希交叉。
 
 数据源见 [CoSER](https://huggingface.co/datasets/Neph0s/CoSER)。原书数据与导出的对话保存在本机。
+
+## 五个独立适配器
+
+在仓库目录用 `D:\SFT\.venv\Scripts\python.exe scripts/train_coser_personas.py` 启动训练队列。脚本从已有的 Qwen3-1.7B 权重复制四份模型目录并校验文件，每个角色训练 1 个 epoch。运行中断时，重新执行会跳过已完成角色，并尝试从当前角色最新检查点恢复。配置和日志分别保存在 `D:\SFT\configs\personas` 和 `D:\SFT\logs\personas`。
+
+五个训练全部完成后，运行 `scripts/start_coser_personas.ps1` 启动本地推理，再以 `ROLEPLAY_PROVIDER=local` 启动 Gradio。训练结果位于 `D:\SFT\outputs\personas`。推理时这些适配器共用一份相同的底座权重，每次请求由角色卡的 `model_id` 选中独立适配器。默认监听 8000 端口。
