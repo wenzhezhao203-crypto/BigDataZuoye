@@ -35,39 +35,93 @@ SERVICE = RoleplayService(
 )
 
 CSS = """
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap');
-:root { --ink:#152625; --muted:#697a74; --paper:#f4f3ed; --panel:#fbfaf6; --line:#dce2d9; --green:#176b56; --mint:#d8ebe0; }
-body, .gradio-container { background:var(--paper) !important; color:var(--ink) !important; font-family:'DM Sans','Noto Serif SC',sans-serif !important; }
-.gradio-container { max-width:1240px !important; margin:0 auto !important; }
-.hero { padding:32px 0 22px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:flex-end; gap:24px; }
-.eyebrow { color:var(--green); font-size:11px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; }
-.hero h1 { font-family:'Noto Serif SC',serif; font-size:36px; line-height:1.2; margin:8px 0 8px; letter-spacing:-.04em; }
-.hero p { margin:0; color:var(--muted); font-size:14px; }
-.live { border:1px solid var(--line); background:var(--panel); border-radius:999px; padding:9px 14px; font-size:12px; color:var(--muted); white-space:nowrap; }
-.live i { display:inline-block; width:7px; height:7px; border-radius:50%; background:#56a77f; margin-right:8px; }
-.character-card { background:linear-gradient(145deg,#e4eee7,#d5e6dc); border:1px solid #c9dbd0; padding:20px; border-radius:16px; min-height:152px; }
-.character-card h2 { font-family:'Noto Serif SC',serif; margin:4px 0 8px; font-size:23px; }
-.character-card p { color:#4f655b; font-size:13px; line-height:1.7; margin:0; }
-.character-tag { color:#176b56; font-size:11px; letter-spacing:.12em; font-weight:700; }
-.side-title { font-size:11px; font-weight:700; color:#718079; letter-spacing:.14em; margin:18px 0 8px; }
-.sources { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; color:var(--muted); font-size:12px; line-height:1.65; }
-.source-item { padding:8px 0; border-bottom:1px solid #e8ebe5; }
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&family=Noto+Serif+SC:wght@400;500;600;700&display=swap');
+:root { --night:#101817; --night-2:#151f1d; --panel:#192421; --panel-2:#202d29; --line:#2c3c36; --ink:#e9eee8; --muted:#91a198; --moss:#98b49d; --gold:#c7a66a; --gold-soft:#e0c48b; --shadow:0 24px 70px rgba(0,0,0,.22); }
+html, body { min-height:100%; background:var(--night) !important; }
+body, .gradio-container { background:radial-gradient(ellipse at 48% -12%,rgba(119,151,126,.14),transparent 43%),var(--night) !important; color:var(--ink) !important; font-family:'DM Sans','Noto Serif SC',sans-serif !important; }
+.gradio-container { max-width:1600px !important; margin:0 auto !important; padding:0 34px 28px !important; }
+header { display:none !important; }
+.topbar { height:78px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(201,219,207,.12); margin-bottom:24px; }
+.brand { display:flex; align-items:center; gap:13px; }
+.brand-mark { width:35px; height:35px; display:grid; place-items:center; border:1px solid rgba(199,166,106,.55); border-radius:50% 50% 46% 46%; color:var(--gold-soft); font-family:'DM Serif Display',serif; font-size:20px; box-shadow:inset 0 0 18px rgba(199,166,106,.1); }
+.brand-name { font-family:'DM Serif Display','Noto Serif SC',serif; font-size:18px; letter-spacing:.02em; }
+.brand-sub { color:#77877f; font-size:9px; letter-spacing:.22em; margin-top:2px; }
+.topbar-right { display:flex; align-items:center; gap:14px; }
+.top-note { color:#75877e; font-size:11px; letter-spacing:.04em; }
+.live { display:inline-flex; align-items:center; border:1px solid #30433a; background:#17221e; border-radius:999px; padding:8px 12px; font-size:11px; color:#c0cec4; white-space:nowrap; }
+.live i { display:inline-block; width:6px; height:6px; border-radius:50%; background:#9ec49f; box-shadow:0 0 10px #83b887; margin-right:8px; }
+.layout-row { gap:20px !important; align-items:stretch !important; }
+.rail, .insight-rail { min-width:250px !important; }
+.rail { background:linear-gradient(180deg,rgba(28,41,36,.84),rgba(20,30,27,.72)); border:1px solid rgba(148,177,153,.14); border-radius:20px; padding:18px !important; box-shadow:var(--shadow); }
+.main-stage { min-width:420px !important; }
+.insight-rail { padding:4px 0 0 2px !important; }
+.section-kicker { color:#90a79a; font-size:9px; letter-spacing:.2em; font-weight:700; text-transform:uppercase; margin:2px 0 11px; }
+.rail-label { color:#7e9388; font-size:10px; letter-spacing:.14em; margin:13px 0 7px; text-transform:uppercase; }
+.character-card { position:relative; overflow:hidden; margin:12px 0 16px; padding:19px 17px 17px; min-height:175px; border:1px solid rgba(199,166,106,.24); border-radius:16px; background:radial-gradient(circle at 88% 14%,rgba(199,166,106,.16),transparent 35%),linear-gradient(145deg,#24332d,#18221f 72%); }
+.character-card:after { content:''; position:absolute; right:-33px; bottom:-77px; width:160px; height:160px; border:1px solid rgba(199,166,106,.2); border-radius:50%; box-shadow:0 0 0 16px rgba(199,166,106,.025),0 0 0 34px rgba(199,166,106,.02); }
+.identity-row { display:flex; align-items:center; gap:12px; position:relative; z-index:1; }
+.character-seal { width:52px; height:52px; flex:0 0 52px; display:grid; place-items:center; border:1px solid rgba(222,196,139,.56); border-radius:50%; background:radial-gradient(circle,rgba(206,176,118,.16),rgba(20,31,27,.6)); color:#ecd8a8; font-family:'DM Serif Display','Noto Serif SC',serif; font-size:23px; box-shadow:inset 0 0 15px rgba(204,176,118,.13); }
+.character-tag { color:var(--gold-soft); font-size:9px; letter-spacing:.13em; font-weight:700; text-transform:uppercase; }
+.character-card h2 { color:#f0eee5; font-family:'DM Serif Display','Noto Serif SC',serif; margin:3px 0 0; font-size:23px; font-weight:400; }
+.character-card p { position:relative; z-index:1; color:#a9b8ad; font-size:12px; line-height:1.75; margin:15px 0 0; max-width:280px; }
+.domain-list { position:relative; z-index:1; display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+.domain-chip { border:1px solid rgba(145,169,149,.19); color:#a9b9ad; background:rgba(13,22,19,.28); padding:4px 8px; border-radius:999px; font-size:9px; }
+.welcome-line { color:#809187; font-size:11px; margin:4px 0 14px; }
+.session-tools { display:flex; gap:8px; margin:7px 0 2px; }
+.thread-pill { color:#82938a; font-size:10px; padding:11px 12px; border:1px solid rgba(145,169,149,.13); border-radius:12px; background:rgba(8,14,12,.15); line-height:1.5; }
+.chat-heading { display:flex; justify-content:space-between; align-items:center; padding:5px 2px 14px; border-bottom:1px solid rgba(201,219,207,.11); margin-bottom:13px; }
+.chat-heading-title { font-family:'DM Serif Display','Noto Serif SC',serif; font-size:21px; color:#e7ede6; }
+.chat-heading-sub { color:#82938a; font-size:10px; margin-top:3px; }
+.chat-presence { color:#aab9ae; display:flex; align-items:center; gap:7px; font-size:10px; }
+.chat-presence b { width:6px; height:6px; background:#9fc29b; border-radius:50%; display:inline-block; box-shadow:0 0 9px #8bac87; }
+.chatbot { border:1px solid rgba(152,180,157,.16) !important; border-radius:19px !important; background:linear-gradient(155deg,rgba(27,39,35,.98),rgba(19,29,26,.98)) !important; box-shadow:var(--shadow); }
+.chatbot .message { font-size:14px !important; line-height:1.8 !important; }
+.chatbot .message.user { background:linear-gradient(135deg,#294239,#22372f) !important; border:1px solid rgba(153,188,158,.16) !important; border-radius:17px 17px 5px 17px !important; color:#edf1e8 !important; }
+.chatbot .message.bot { background:rgba(33,45,40,.8) !important; border:1px solid rgba(199,166,106,.13) !important; border-radius:17px 17px 17px 5px !important; color:#e6e8df !important; }
+.composer { padding:10px; margin-top:12px; border:1px solid rgba(152,180,157,.19); background:#19231f; border-radius:16px; box-shadow:0 12px 35px rgba(0,0,0,.17); }
+.composer textarea { background:transparent !important; color:#e6ece5 !important; border:0 !important; box-shadow:none !important; font-size:13px !important; }
+.composer textarea::placeholder { color:#75867c !important; }
+.composer button { border-radius:12px !important; min-height:42px !important; }
+button.primary { background:linear-gradient(135deg,#c5a66d,#a98852) !important; border:1px solid #d4b77d !important; color:#17201b !important; font-weight:700 !important; }
+button.primary:hover { filter:brightness(1.08); }
+.subtle-button button { background:#202c27 !important; color:#aebbb0 !important; border:1px solid #33423b !important; border-radius:10px !important; }
+.sources { background:linear-gradient(145deg,#192420,#151e1b); border:1px solid rgba(152,180,157,.17); border-radius:15px; padding:13px 14px; color:#94a49a; font-size:11px; line-height:1.7; }
+.source-item { padding:9px 0; border-bottom:1px solid rgba(190,210,192,.1); }
 .source-item:last-child { border:0; padding-bottom:0; }
-.source-item strong { color:var(--ink); display:block; font-size:12px; }
-.source-item span { color:#718079; }
-.chatbot { border:1px solid var(--line) !important; border-radius:18px !important; background:var(--panel) !important; }
-button.primary { background:var(--green) !important; border-color:var(--green) !important; }
+.source-item strong { color:#d5dfd5; display:block; font-size:11px; font-weight:600; }
+.source-item span { color:#82948a; font-size:9px; }
+.insight-title { color:#d6ddcf; font-family:'DM Serif Display','Noto Serif SC',serif; font-size:17px; margin:4px 0 10px; }
+.insight-copy { color:#84958a; font-size:10px; line-height:1.7; }
+.boundary-list { padding:12px 14px; background:#17211e; border:1px solid rgba(152,180,157,.14); border-radius:14px; color:#a6b3a8; font-size:10px; line-height:1.8; }
+.boundary-list ul { padding-left:17px; margin:5px 0; }
+.footer-note { color:#607269; font-size:9px; line-height:1.6; margin-top:16px; padding-top:12px; border-top:1px solid rgba(201,219,207,.09); }
+.gradio-container .wrap { border-color:rgba(152,180,157,.18) !important; }
+.gradio-container input, .gradio-container textarea, .gradio-container [role=combobox] { background-color:#19231f !important; color:#dfe8df !important; border-color:#314039 !important; }
+.gradio-container label, .gradio-container .label-wrap { color:#87988e !important; font-size:10px !important; }
+.gradio-container .prose, .gradio-container .markdown { color:#a7b4aa !important; }
+.gradio-container .prose strong { color:#e1e7dc !important; }
 footer { display:none !important; }
-@media (max-width:700px) { .hero { align-items:flex-start; flex-direction:column; } .hero h1 { font-size:30px; } }
+@media (max-width:1150px) { .insight-rail { display:none !important; } .rail { min-width:240px !important; } }
+@media (max-width:760px) { .gradio-container { padding:0 12px 18px !important; } .topbar { height:65px; margin-bottom:14px; } .top-note { display:none; } .layout-row { gap:12px !important; } .rail { min-width:100% !important; } .main-stage { min-width:100% !important; } .chatbot { height:56vh !important; min-height:370px !important; } .brand-name { font-size:16px; } }
 """
 
 
 def _character_card(character_id: str) -> str:
     character = CHARACTERS[character_id]
-    domains = " · ".join(character.knowledge_domains)
+    initials = character.name[:1]
+    domains = "".join(f'<span class="domain-chip">{escape(domain)}</span>' for domain in character.knowledge_domains)
     return (
-        f'<div class="character-card"><div class="character-tag">{escape(character.title)}</div>'
-        f'<h2>{escape(character.name)}</h2><p>{escape(character.tagline)}<br>{escape(domains)}</p></div>'
+        f'<div class="character-card"><div class="identity-row"><div class="character-seal">{escape(initials)}</div>'
+        f'<div><div class="character-tag">{escape(character.title)}</div><h2>{escape(character.name)}</h2></div></div>'
+        f'<p>{escape(character.tagline)}</p><div class="domain-list">{domains}</div></div>'
+    )
+
+
+def _chat_heading(character_id: str) -> str:
+    character = CHARACTERS[character_id]
+    return (
+        f'<div><div class="chat-heading-title">与 {escape(character.name)} 对话</div>'
+        f'<div class="chat-heading-sub">{escape(character.tagline)}</div></div>'
     )
 
 
@@ -76,7 +130,7 @@ def _sources_html(sources: list[SearchResult]) -> str:
         return '<div class="sources">发送问题后，这里会显示与当前问题相关的角色资料。</div>'
     entries = "".join(
         f'<div class="source-item"><strong>{escape(item.chunk.title)}</strong>'
-        f'<span>{escape(item.chunk.source)} · 相关度 {item.score:.2f}</span></div>'
+        f'<span>{escape(item.chunk.source)} · BM25 {item.score:.2f}</span></div>'
         for item in sources
     )
     return f'<div class="sources">{entries}</div>'
@@ -100,7 +154,7 @@ def _session_choices(character_id: str, user_id: str):
 def _select_character(character_id: str, user_id: str):
     conversation = SERVICE.conversations.get_or_create(user_id, character_id)
     return (
-        _character_card(character_id), _history(character_id, user_id), _sources_html([]), gr.update(value=""),
+        _character_card(character_id), _chat_heading(character_id), _history(character_id, user_id), _sources_html([]), gr.update(value=""),
         gr.update(choices=_session_choices(character_id, user_id), value=conversation.id),
     )
 
@@ -158,37 +212,66 @@ def build_app() -> gr.Blocks:
     with gr.Blocks(title="星河角色会客厅", theme=gr.themes.Base(), css=CSS) as demo:
         user_state = gr.BrowserState(default_value="", storage_key="roleplay-user-id")
         gr.HTML(
-            '<div class="hero"><div><div class="eyebrow">PERSONA · KNOWLEDGE · CONVERSATION</div>'
-            '<h1>星河角色会客厅</h1><p>选一位伙伴，沿着TA的故事与知识继续聊下去。</p></div>'
-            f'<div class="live"><i></i>{escape(PROVIDER.name)}</div></div>'
+            '<div class="topbar"><div class="brand"><div class="brand-mark">✦</div><div>'
+            '<div class="brand-name">星河会客厅</div><div class="brand-sub">PERSONA · STORIES · CONVERSATION</div></div></div>'
+            '<div class="topbar-right"><div class="top-note">一场由角色与记忆共同延续的对话</div>'
+            f'<div class="live"><i></i>{escape(PROVIDER.name)}</div></div></div>'
         )
-        with gr.Row(equal_height=False):
-            with gr.Column(scale=7, min_width=420):
-                character = gr.Dropdown(choices=choices, value=initial_id, label="选择角色", elem_id="character-select")
-                sessions = gr.Dropdown(choices=[], label="历史会话", interactive=True)
-                chatbot = gr.Chatbot(value=[{"role": "assistant", "content": CHARACTERS[initial_id].greeting}], type="messages", height=500, show_label=False, elem_classes=["chatbot"], allow_tags=False)
-                with gr.Row():
-                    textbox = gr.Textbox(placeholder="写下你想聊的事……", show_label=False, scale=8, container=False, lines=1)
-                    send = gr.Button("发送", variant="primary", scale=1)
-                with gr.Row():
-                    new_button = gr.Button("新建会话", size="sm")
-                    clear_button = gr.Button("清空当前会话", size="sm", variant="secondary")
-            with gr.Column(scale=4, min_width=260):
+        with gr.Row(equal_height=False, elem_classes=["layout-row"]):
+            with gr.Column(scale=3, min_width=245, elem_classes=["rail"]):
+                gr.HTML('<div class="section-kicker">Character directory</div>')
+                gr.HTML('<div class="welcome-line">选择一位伙伴，进入 TA 的故事。</div>')
+                character = gr.Dropdown(choices=choices, value=initial_id, label="当前角色", elem_id="character-select")
                 card = gr.HTML(_character_card(initial_id))
-                gr.HTML('<div class="side-title">KNOWLEDGE NOTES</div>')
-                sources = gr.HTML(_sources_html([]))
-                gr.Markdown(
-                    "**会话说明**\n\n切换角色会回到该角色最近使用的会话，可从历史会话列表中切换旧记录。清空会移除当前会话内容。\n\n**运行模式**\n\n"
-                    + (
-                        "当前连接本地 Qwen3-0.6B。"
-                        if isinstance(PROVIDER, LocalQwenProvider)
-                        else "当前连接 DeepSeek API。"
-                        if isinstance(PROVIDER, DeepSeekProvider)
-                        else "当前为本地演示模式，可配置 ROLEPLAY_PROVIDER 启用本地 Qwen。"
+                gr.HTML('<div class="rail-label">最近的会话</div>')
+                sessions = gr.Dropdown(choices=[], label="", interactive=True, show_label=False)
+                with gr.Row(elem_classes=["session-tools"]):
+                    new_button = gr.Button("＋ 新对话", size="sm", elem_classes=["subtle-button"])
+                    clear_button = gr.Button("清空", size="sm", variant="secondary", elem_classes=["subtle-button"])
+                gr.HTML('<div class="thread-pill">对话按角色分别保存。刷新页面后，历史会话仍可继续。</div>')
+
+            with gr.Column(scale=7, min_width=420, elem_classes=["main-stage"]):
+                with gr.Row(elem_classes=["chat-heading"]):
+                    heading = gr.HTML(_chat_heading(initial_id))
+                    gr.HTML('<div class="chat-presence"><b></b>在这里，故事继续</div>')
+                chatbot = gr.Chatbot(
+                    value=[{"role": "assistant", "content": CHARACTERS[initial_id].greeting}],
+                    type="messages",
+                    height=590,
+                    show_label=False,
+                    elem_classes=["chatbot"],
+                    allow_tags=False,
+                )
+                with gr.Row(elem_classes=["composer"]):
+                    textbox = gr.Textbox(
+                        placeholder="写下一句话，让对话继续……",
+                        show_label=False,
+                        scale=8,
+                        container=False,
+                        lines=2,
+                        max_lines=5,
                     )
+                    send = gr.Button("发送　↗", variant="primary", scale=1)
+
+            with gr.Column(scale=3, min_width=245, elem_classes=["insight-rail"]):
+                gr.HTML('<div class="section-kicker">Knowledge traces</div>')
+                gr.HTML('<div class="insight-title">这次对话的线索</div>')
+                gr.HTML('<div class="insight-copy">角色资料会在相关时进入回复上下文。这里展示本轮实际命中的片段。</div>')
+                sources = gr.HTML(_sources_html([]))
+                gr.HTML('<div style="height:22px"></div><div class="section-kicker">Role notes</div>')
+                gr.HTML('<div class="insight-title">角色如何回应</div>')
+                gr.HTML(
+                    '<div class="boundary-list"><ul>'
+                    '<li>保持角色身份与表达风格</li>'
+                    '<li>结合当前对话保持连贯</li>'
+                    '<li>优先使用有来源的角色资料</li>'
+                    '</ul></div>'
+                )
+                gr.HTML(
+                    '<div class="footer-note">会话记录保存在本机。连接远程模型时，当前问题、上下文与命中的资料会发送给所配置的模型服务。</div>'
                 )
         demo.load(_initialize, inputs=[character, user_state], outputs=[chatbot, sessions, user_state])
-        character.change(_select_character, inputs=[character, user_state], outputs=[card, chatbot, sources, textbox, sessions])
+        character.change(_select_character, inputs=[character, user_state], outputs=[card, heading, chatbot, sources, textbox, sessions])
         sessions.input(_select_session, inputs=[sessions, character, user_state], outputs=chatbot)
         send.click(_send_message, inputs=[textbox, character, user_state], outputs=[textbox, chatbot, sources, sessions])
         textbox.submit(_send_message, inputs=[textbox, character, user_state], outputs=[textbox, chatbot, sources, sessions])
