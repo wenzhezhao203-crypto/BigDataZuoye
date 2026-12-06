@@ -11,11 +11,11 @@ from roleplay.providers.base import ProviderError
 
 
 class LocalQwenProvider:
-    name = "本地 Qwen3-0.6B + CoSER LoRA"
+    name = "本地 Qwen3-1.7B + CoSER QLoRA"
 
     def __init__(self, base_url: str | None = None, model: str | None = None, timeout: float = 120):
         self.base_url = (base_url or os.getenv("LOCAL_QWEN_BASE_URL", "http://127.0.0.1:8000")).rstrip("/")
-        self.model = model or os.getenv("LOCAL_QWEN_MODEL", "qwen3-0.6b-coser-lora")
+        self.model = model or os.getenv("LOCAL_QWEN_MODEL", "qwen3-1.7b-coser-qlora")
         self.timeout = timeout
 
     def reply(self, system_prompt: str, history: list[dict[str, str]], user_message: str) -> str:
