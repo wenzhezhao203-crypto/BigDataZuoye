@@ -98,8 +98,8 @@ button.primary:hover { filter:brightness(1.08); }
 .source-item span { color:#82948a; font-size:9px; }
 .insight-title { color:#d6ddcf; font-family:'DM Serif Display','Noto Serif SC',serif; font-size:17px; margin:4px 0 10px; }
 .insight-copy { color:#84958a; font-size:10px; line-height:1.7; }
-.boundary-list { padding:12px 14px; background:#17211e; border:1px solid rgba(152,180,157,.14); border-radius:14px; color:#a6b3a8; font-size:10px; line-height:1.8; }
-.boundary-list ul { color:inherit; padding-left:17px; margin:5px 0; }
+.character-profile { margin-top:22px; }
+.character-profile-copy { margin:0; padding:14px 16px; background:#17211e; border:1px solid rgba(152,180,157,.18); border-radius:14px; color:#d5dfd5; font-size:13px; line-height:1.85; white-space:pre-line; }
 .footer-note { color:#96a89d; font-size:11px; line-height:1.6; margin-top:16px; padding-top:12px; border-top:1px solid rgba(201,219,207,.09); }
 footer { display:none !important; }
 @media (max-width:1150px) { .insight-rail { display:none !important; } .rail { min-width:240px !important; } }
@@ -123,6 +123,16 @@ def _chat_heading(character_id: str) -> str:
     return (
         f'<div><div class="chat-heading-title">与 {escape(character.name)} 对话</div>'
         f'<div class="chat-heading-sub">{escape(character.tagline)}</div></div>'
+    )
+
+
+def _character_profile(character_id: str) -> str:
+    section = KNOWLEDGE.get_section(character_id, "身份与性格")
+    description = section.text if section else CHARACTERS[character_id].background
+    return (
+        '<section class="character-profile">'
+        '<h2 class="insight-title">身份与性格</h2>'
+        f'<p class="character-profile-copy">{escape(description)}</p></section>'
     )
 
 
@@ -157,6 +167,7 @@ def _select_character(character_id: str, user_id: str):
     return (
         _character_card(character_id), _chat_heading(character_id), _history(character_id, user_id), _sources_html([]), gr.update(value=""),
         gr.update(choices=_session_choices(character_id, user_id), value=conversation.id),
+        _character_profile(character_id),
     )
 
 
@@ -276,20 +287,12 @@ def build_app() -> gr.Blocks:
                 gr.HTML('<div class="insight-title">这次对话的线索</div>')
                 gr.HTML('<div class="insight-copy">角色资料会在相关时进入回复上下文。这里展示本轮实际命中的片段。</div>')
                 sources = gr.HTML(_sources_html([]))
-                gr.HTML('<div style="height:22px"></div><div class="section-kicker">Role notes</div>')
-                gr.HTML('<div class="insight-title">角色如何回应</div>')
-                gr.HTML(
-                    '<div class="boundary-list"><ul>'
-                    '<li>保持角色身份与表达风格</li>'
-                    '<li>结合当前对话保持连贯</li>'
-                    '<li>优先使用有来源的角色资料</li>'
-                    '</ul></div>'
-                )
+                profile = gr.HTML(_character_profile(initial_id))
                 gr.HTML(
                     '<div class="footer-note">会话记录保存在本机。连接远程模型时，当前问题、上下文与命中的资料会发送给所配置的模型服务。</div>'
                 )
         demo.load(_initialize, inputs=[character, user_state], outputs=[chatbot, sessions, user_state])
-        character.change(_select_character, inputs=[character, user_state], outputs=[card, heading, chatbot, sources, textbox, sessions])
+        character.change(_select_character, inputs=[character, user_state], outputs=[card, heading, chatbot, sources, textbox, sessions, profile])
         sessions.input(_select_session, inputs=[sessions, character, user_state], outputs=chatbot)
         send.click(_send_message, inputs=[textbox, character, user_state], outputs=[textbox, chatbot, sources, sessions])
         textbox.submit(_send_message, inputs=[textbox, character, user_state], outputs=[textbox, chatbot, sources, sessions])

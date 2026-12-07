@@ -86,6 +86,12 @@ class KnowledgeBase:
                 for term, count in document_frequency.items()
             }
 
+    def get_section(self, character_id: str, title: str) -> KnowledgeChunk | None:
+        return next(
+            (chunk for chunk in self._chunks[character_id] if chunk.title.partition("｜")[0] == title),
+            None,
+        )
+
     def search(self, character_id: str, query: str, limit: int = 3) -> list[SearchResult]:
         if character_id not in self._chunks:
             raise KeyError(f"Unknown character: {character_id}")
