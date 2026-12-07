@@ -44,7 +44,7 @@ header { display:none !important; }
 .topbar { height:78px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(201,219,207,.12); margin-bottom:24px; }
 .brand { display:flex; align-items:center; gap:13px; }
 .brand-mark { width:35px; height:35px; display:grid; place-items:center; border:1px solid rgba(199,166,106,.55); border-radius:50% 50% 46% 46%; color:var(--gold-soft); font-family:'DM Serif Display',serif; font-size:20px; box-shadow:inset 0 0 18px rgba(199,166,106,.1); }
-.brand-name { font-family:'DM Serif Display','Noto Serif SC',serif; font-size:18px; letter-spacing:.02em; }
+.brand-name { color:var(--ink); font-family:'DM Serif Display','Noto Serif SC',serif; font-size:18px; letter-spacing:.02em; }
 .brand-sub { color:#77877f; font-size:9px; letter-spacing:.22em; margin-top:2px; }
 .topbar-right { display:flex; align-items:center; gap:14px; }
 .top-note { color:#75877e; font-size:11px; letter-spacing:.04em; }
@@ -56,7 +56,10 @@ header { display:none !important; }
 .main-stage { min-width:420px !important; }
 .insight-rail { padding:4px 0 0 2px !important; }
 .section-kicker { color:#90a79a; font-size:9px; letter-spacing:.2em; font-weight:700; text-transform:uppercase; margin:2px 0 11px; }
-.rail-label { color:#7e9388; font-size:10px; letter-spacing:.14em; margin:13px 0 7px; text-transform:uppercase; }
+.rail .role-picker { --input-background-fill:#202d28; --input-background-fill-focus:#25362e; --input-border-color-focus:#c7a66a; background:transparent !important; border:0 !important; }
+.rail .role-picker .wrap { border-color:#43594c; border-radius:10px; min-height:42px; }
+.rail .role-picker label { color:#c5d1c8; }
+.rail [role=listbox] { border-color:#43594c; }
 .character-card { position:relative; overflow:hidden; margin:12px 0 16px; padding:19px 17px 17px; min-height:175px; border:1px solid rgba(199,166,106,.24); border-radius:16px; background:radial-gradient(circle at 88% 14%,rgba(199,166,106,.16),transparent 35%),linear-gradient(145deg,#24332d,#18221f 72%); }
 .character-card:after { content:''; position:absolute; right:-33px; bottom:-77px; width:160px; height:160px; border:1px solid rgba(199,166,106,.2); border-radius:50%; box-shadow:0 0 0 16px rgba(199,166,106,.025),0 0 0 34px rgba(199,166,106,.02); }
 .identity-row { display:flex; align-items:center; gap:12px; position:relative; z-index:1; }
@@ -74,17 +77,20 @@ header { display:none !important; }
 .chat-heading-sub { color:#82938a; font-size:10px; margin-top:3px; }
 .chat-presence { color:#aab9ae; display:flex; align-items:center; gap:7px; font-size:10px; }
 .chat-presence b { width:6px; height:6px; background:#9fc29b; border-radius:50%; display:inline-block; box-shadow:0 0 9px #8bac87; }
-.chatbot { border:1px solid rgba(152,180,157,.16) !important; border-radius:19px !important; background:linear-gradient(155deg,rgba(27,39,35,.98),rgba(19,29,26,.98)) !important; box-shadow:var(--shadow); }
+.chatbot { --body-text-color:#fff; --body-text-color-subdued:#c5d1c8; --color-text-link:#efd39b; --background-fill-secondary:#25332c; border:1px solid rgba(152,180,157,.16) !important; border-radius:19px !important; background:linear-gradient(155deg,rgba(27,39,35,.98),rgba(19,29,26,.98)) !important; box-shadow:var(--shadow); }
 .chatbot .message { font-size:14px !important; line-height:1.8 !important; }
-.chatbot .message.user { background:linear-gradient(135deg,#294239,#22372f) !important; border:1px solid rgba(153,188,158,.16) !important; border-radius:17px 17px 5px 17px !important; color:#edf1e8 !important; }
-.chatbot .message.bot { background:rgba(33,45,40,.8) !important; border:1px solid rgba(199,166,106,.13) !important; border-radius:17px 17px 17px 5px !important; color:#e6e8df !important; }
+.chatbot .message.user { background:linear-gradient(135deg,#294239,#22372f) !important; border:1px solid rgba(153,188,158,.16) !important; border-radius:17px 17px 5px 17px !important; }
+.chatbot .message.bot { background:rgba(33,45,40,.8) !important; border:1px solid rgba(199,166,106,.13) !important; border-radius:17px 17px 17px 5px !important; }
+.chatbot .message, .chatbot .message :is(p, li, strong, em, blockquote, code, h1, h2, h3, h4, th, td) { color:#fff !important; }
+.chatbot .message a { color:#efd39b !important; }
 .composer { padding:10px; margin-top:12px; border:1px solid rgba(152,180,157,.19); background:#19231f; border-radius:16px; box-shadow:0 12px 35px rgba(0,0,0,.17); }
-.composer textarea { background:transparent !important; color:#e6ece5 !important; border:0 !important; box-shadow:none !important; font-size:13px !important; }
-.composer textarea::placeholder { color:#75867c !important; }
+.composer textarea { background:#faf7ee !important; color:#000 !important; caret-color:#000; -webkit-text-fill-color:#000; border:1px solid #d7d0bf !important; border-radius:10px; font-size:14px !important; }
+.composer textarea:focus { outline:2px solid var(--gold); outline-offset:2px; }
+.composer textarea::placeholder { color:#5c675f; -webkit-text-fill-color:#5c675f; }
 .composer button { border-radius:12px !important; min-height:42px !important; }
 button.primary { background:linear-gradient(135deg,#c5a66d,#a98852) !important; border:1px solid #d4b77d !important; color:#17201b !important; font-weight:700 !important; }
 button.primary:hover { filter:brightness(1.08); }
-.subtle-button button { background:#202c27 !important; color:#aebbb0 !important; border:1px solid #33423b !important; border-radius:10px !important; }
+.session-tools button { border-radius:10px !important; }
 .sources { background:linear-gradient(145deg,#192420,#151e1b); border:1px solid rgba(152,180,157,.17); border-radius:15px; padding:13px 14px; color:#94a49a; font-size:11px; line-height:1.7; }
 .source-item { padding:9px 0; border-bottom:1px solid rgba(190,210,192,.1); }
 .source-item:last-child { border:0; padding-bottom:0; }
@@ -93,13 +99,8 @@ button.primary:hover { filter:brightness(1.08); }
 .insight-title { color:#d6ddcf; font-family:'DM Serif Display','Noto Serif SC',serif; font-size:17px; margin:4px 0 10px; }
 .insight-copy { color:#84958a; font-size:10px; line-height:1.7; }
 .boundary-list { padding:12px 14px; background:#17211e; border:1px solid rgba(152,180,157,.14); border-radius:14px; color:#a6b3a8; font-size:10px; line-height:1.8; }
-.boundary-list ul { padding-left:17px; margin:5px 0; }
-.footer-note { color:#607269; font-size:9px; line-height:1.6; margin-top:16px; padding-top:12px; border-top:1px solid rgba(201,219,207,.09); }
-.gradio-container .wrap { border-color:rgba(152,180,157,.18) !important; }
-.gradio-container input, .gradio-container textarea, .gradio-container [role=combobox] { background-color:#19231f !important; color:#dfe8df !important; border-color:#314039 !important; }
-.gradio-container label, .gradio-container .label-wrap { color:#87988e !important; font-size:10px !important; }
-.gradio-container .prose, .gradio-container .markdown { color:#a7b4aa !important; }
-.gradio-container .prose strong { color:#e1e7dc !important; }
+.boundary-list ul { color:inherit; padding-left:17px; margin:5px 0; }
+.footer-note { color:#96a89d; font-size:11px; line-height:1.6; margin-top:16px; padding-top:12px; border-top:1px solid rgba(201,219,207,.09); }
 footer { display:none !important; }
 @media (max-width:1150px) { .insight-rail { display:none !important; } .rail { min-width:240px !important; } }
 @media (max-width:760px) { .gradio-container { padding:0 12px 18px !important; } .topbar { height:65px; margin-bottom:14px; } .top-note { display:none; } .layout-row { gap:12px !important; } .rail { min-width:100% !important; } .main-stage { min-width:100% !important; } .chatbot { height:56vh !important; min-height:370px !important; } .brand-name { font-size:16px; } }
@@ -209,7 +210,23 @@ def _send_message(message: str, character_id: str, user_id: str):
 def build_app() -> gr.Blocks:
     choices = [(f"{character.name} · {character.title}", character_id) for character_id, character in CHARACTERS.items()]
     initial_id = "harry_dresden"
-    with gr.Blocks(title="星河角色会客厅", theme=gr.themes.Base(), css=CSS) as demo:
+    palette = {
+        "body_text_color": "#eef2ed",
+        "body_text_color_subdued": "#aebdb3",
+        "background_fill_primary": "#192421",
+        "background_fill_secondary": "#293b32",
+        "block_background_fill": "#192421",
+        "block_border_color": "#34463c",
+        "block_label_text_color": "#c5d1c8",
+        "border_color_primary": "#43594c",
+        "color_accent_soft": "#30483b",
+        "button_secondary_background_fill": "#202d28",
+        "button_secondary_background_fill_hover": "#304238",
+        "button_secondary_text_color": "#e2eae3",
+        "button_secondary_border_color": "#43594c",
+    }
+    theme = gr.themes.Base().set(**palette, **{f"{key}_dark": value for key, value in palette.items()})
+    with gr.Blocks(title="星河角色会客厅", theme=theme, css=CSS) as demo:
         user_state = gr.BrowserState(default_value="", storage_key="roleplay-user-id")
         gr.HTML(
             '<div class="topbar"><div class="brand"><div class="brand-mark">✦</div><div>'
@@ -221,13 +238,14 @@ def build_app() -> gr.Blocks:
             with gr.Column(scale=3, min_width=245, elem_classes=["rail"]):
                 gr.HTML('<div class="section-kicker">Character directory</div>')
                 gr.HTML('<div class="welcome-line">选择一位伙伴，进入 TA 的故事。</div>')
-                character = gr.Dropdown(choices=choices, value=initial_id, label="当前角色", elem_id="character-select")
+                character = gr.Dropdown(choices=choices, value=initial_id, label="当前角色",
+                                        elem_id="character-select", elem_classes=["role-picker"], container=False)
                 card = gr.HTML(_character_card(initial_id))
-                gr.HTML('<div class="rail-label">最近的会话</div>')
-                sessions = gr.Dropdown(choices=[], label="", interactive=True, show_label=False)
+                sessions = gr.Dropdown(choices=[], label="历史会话", interactive=True,
+                                       elem_id="session-select", elem_classes=["role-picker"], container=False)
                 with gr.Row(elem_classes=["session-tools"]):
-                    new_button = gr.Button("＋ 新对话", size="sm", elem_classes=["subtle-button"])
-                    clear_button = gr.Button("清空", size="sm", variant="secondary", elem_classes=["subtle-button"])
+                    new_button = gr.Button("＋ 新对话", size="sm")
+                    clear_button = gr.Button("清空", size="sm", variant="secondary")
                 gr.HTML('<div class="thread-pill">对话按角色分别保存。刷新页面后，历史会话仍可继续。</div>')
 
             with gr.Column(scale=7, min_width=420, elem_classes=["main-stage"]):
