@@ -32,7 +32,7 @@ class RoleplayService:
         if character_id not in self.characters:
             raise KeyError(f"Unknown character: {character_id}")
         conversation = self.conversations.get_or_create(user_id, character_id)
-        memories = self.knowledge.search(character_id, text)
+        memories = self.knowledge.search(character_id, text, limit=3)
         prompt = build_system_prompt(self.characters[character_id], memories)
         history = self.conversations.history(conversation)
         if isinstance(self.provider, LocalQwenProvider) and self.characters[character_id].model_id:

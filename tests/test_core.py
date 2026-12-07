@@ -128,6 +128,43 @@ def test_deepseek_provider_requires_a_key():
         DeepSeekProvider(api_key="")
 
 
+def test_roleplay_passes_three_complete_bm25_sections(tmp_path):
+    from dataclasses import replace
+
+    character = load_characters(ROOT / "data" / "coser")["eragon"]
+    knowledge_file = tmp_path / "eragon.md"
+    knowledge_file.write_text(
+        "# 人物资料\n\n" + "\n\n".join(
+            f"## 事件 {index} 萨菲拉\n萨菲拉在场。\n\n这是事件 {index} 的结局。"
+            for index in range(4)
+        ),
+        encoding="utf-8",
+    )
+    characters = {character.id: replace(character, knowledge_file=knowledge_file)}
+    knowledge = KnowledgeBase(characters)
+
+    class CaptureProvider:
+        name = "capture"
+
+        def reply(self, system_prompt, history, user_message):
+            self.prompt = system_prompt
+            return "收到"
+
+    provider = CaptureProvider()
+    ranked = knowledge.search(character.id, "萨菲拉", limit=4)
+    service = RoleplayService(characters, knowledge, provider)
+    _, _, sources = service.respond("reader", character.id, "萨菲拉")
+
+    assert len(ranked) == 4
+    assert sources == ranked[:3]
+    positions = []
+    for result in sources:
+        assert "\n\n这是事件" in result.chunk.text
+        positions.append(provider.prompt.index(result.chunk.text))
+    assert positions == sorted(positions)
+    assert ranked[3].chunk.title not in provider.prompt
+
+
 def test_coser_cast_routes_each_character_to_its_own_adapter(monkeypatch):
     import json
     from io import BytesIO

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import re
 import math
+import re
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -32,7 +32,7 @@ def _split_sections(path: Path, character_id: str) -> list[KnowledgeChunk]:
     paragraphs: list[str] = []
 
     def flush() -> None:
-        text = "\n".join(part.strip() for part in paragraphs if part.strip()).strip()
+        text = "\n".join(paragraphs).strip()
         if text:
             sections.append(KnowledgeChunk(character_id, path.name, current_title, text))
 
@@ -70,12 +70,15 @@ class KnowledgeBase:
             for character_id, character in characters.items()
         }
         self._term_frequencies = {}
+        self._document_lengths = {}
         self._idf = {}
         self._average_lengths = {}
         for character_id, chunks in self._chunks.items():
             frequencies = [Counter(_terms(f"{chunk.title} {chunk.text}")) for chunk in chunks]
             self._term_frequencies[character_id] = frequencies
-            self._average_lengths[character_id] = sum(map(len, frequencies)) / max(1, len(frequencies))
+            lengths = [sum(frequency.values()) for frequency in frequencies]
+            self._document_lengths[character_id] = lengths
+            self._average_lengths[character_id] = sum(lengths) / max(1, len(lengths))
             document_frequency = Counter(term for frequency in frequencies for term in frequency)
             document_count = len(frequencies)
             self._idf[character_id] = {
@@ -91,15 +94,19 @@ class KnowledgeBase:
             return []
         ranked: list[SearchResult] = []
         average_length = self._average_lengths[character_id]
+        if not average_length:
+            return []
         idf = self._idf[character_id]
-        for chunk, frequency in zip(self._chunks[character_id], self._term_frequencies[character_id]):
-            document_length = len(frequency)
+        for chunk, frequency, document_length in zip(
+            self._chunks[character_id], self._term_frequencies[character_id],
+            self._document_lengths[character_id],
+        ):
+            normalization = self.k1 * (1 - self.b + self.b * document_length / average_length)
             score = 0.0
             for term, query_frequency in query_terms.items():
                 term_frequency = frequency.get(term, 0)
                 if not term_frequency:
                     continue
-                normalization = self.k1 * (1 - self.b + self.b * document_length / average_length)
                 score += idf.get(term, 0.0) * (term_frequency * (self.k1 + 1) / (term_frequency + normalization)) * min(query_frequency, 2)
             if score > 0:
                 ranked.append(SearchResult(chunk, score))

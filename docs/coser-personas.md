@@ -16,6 +16,16 @@
 
 数据源见 [CoSER](https://huggingface.co/datasets/Neph0s/CoSER)。原书数据与导出的对话保存在本机。
 
+## 对话知识库
+
+五张中文资料卡位于 `data/coser/knowledge/`。每个二级标题是一个独立检索条目，人物性格、关系、能力和每一件经历分别成节。BM25 在当前角色的资料内排序，模型接收排名最前的三个正分条目的标题及完整正文。命中不足三个时，按实际命中数传入。角色当前所处的时间由对话设定，资料卡包含各书的后期情节。
+
+- 哈里·德累斯顿以《风暴前线》为范围。核对了作者官网简介和 CoSER 的双重命案、湖屋调查等情节摘要。[作者官网](https://www.jim-butcher.com/books/dresden/storm-front)
+- 罗丝·海瑟薇以《吸血鬼学院》第一部为范围。核对了出版社介绍和 CoSER 的回校、训练与营救情节摘要。[Penguin](https://www.penguin.co.uk/books/56690/vampire-academy-book-1-by-richelle-mead/9780141328522)
+- 伊拉贡以《遗产》系列第一部为范围。核对了作者官网书目和 CoSER 的龙蛋、旅程及沃顿情节摘要。[作者官网](https://www.paolini.net/works/inheritance-cycle/eragon/)
+- 苏琪·斯塔克豪斯以小说 `Dead Until Dark` 为范围。主要参考 CoSER 的该书情节记录。[CoSER 逐书资料](https://huggingface.co/datasets/Neph0s/CoSER/tree/main/full)
+- 艾琳以《刺客之刃》前传集为范围，沿用瑟莱娜的公开身份。核对了作者官网介绍及 CoSER 的骷髅湾、红沙漠和脱离公会情节摘要。[作者官网](https://sarahjmaas.com/books/the-assassins-blade/)
+
 ## 五个独立适配器
 
 在仓库目录用 `D:\SFT\.venv\Scripts\python.exe scripts/train_coser_personas.py` 启动训练队列。脚本从已有的 Qwen3-1.7B 权重复制四份模型目录并校验文件，每个角色训练 1 个 epoch。运行中断时，重新执行会跳过已完成角色，并尝试从当前角色最新检查点恢复。配置和日志分别保存在 `D:\SFT\configs\personas` 和 `D:\SFT\logs\personas`。
