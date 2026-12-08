@@ -1,23 +1,55 @@
 # 部署与配置
 
-## 本地运行
+## 运行环境
 
-1. 安装 Python 3.10+。
-2. 在项目根目录创建并激活虚拟环境。
-3. 执行 `python -m pip install -r requirements.txt`。
-4. 运行 `python app.py`，然后访问控制台显示的本机地址。
+当前 Windows 部署使用本机 NVIDIA GPU 上的 Qwen3-1.7B 4-bit 共享底座，并挂载五个独立 CoSER QLoRA 适配器。推理 API 和 Gradio 前端应分别运行。
 
-## DeepSeek 环境变量
+## 本地模型 API
 
-- `DEEPSEEK_API_KEY`：本机密钥，不要提交到版本库。
-- `DEEPSEEK_BASE_URL`：默认为 `https://api.deepseek.com`。
-- `DEEPSEEK_MODEL`：默认为 `deepseek-flash`。
-- `PORT`：Web 服务端口，默认为 `7860`。
+在 PowerShell 终端 A 中运行：
 
-未设置 `DEEPSEEK_API_KEY` 时应用自动使用本地演示 Provider。生产部署需在服务管理器的密钥配置中设置环境变量，并通过受控反向代理提供 HTTPS。不要把 API key 放入前端代码、命令行共享日志或截图。
+```powershell
+cd D:\SFT
+.\scripts\start_coser_personas.ps1
+```
 
-对话记录保存在 `data/conversations.json`。请备份该文件以保留会话。文件已被 Git 忽略，避免把用户对话推送到代码仓库。浏览器匿名标识存于本地浏览器存储，刷新网页后会继续使用同一对话列表。
+API 绑定到 `127.0.0.1:8000`。健康检查返回五个可用角色模型 ID：
 
-## 数据位置
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/health
+```
 
-角色设定在 `data/characters/`，知识 Markdown 在 `data/knowledge/`。新增角色时需添加角色 JSON 和对应知识文件，并确保 JSON 的 `knowledge_file` 指向该文件名。
+服务提供 OpenAI-compatible Chat Completions：`POST http://127.0.0.1:8000/v1/chat/completions`。请求的 `model` 必须是角色对应的模型 ID，例如 `coser-eragon`。服务默认仅监听本机回环地址。
+
+## Gradio 前端
+
+在终端 B 中启动：
+
+```powershell
+cd "C:\Users\86180\Desktop\大数据大语言模型作业"
+$env:ROLEPLAY_PROVIDER = "local"
+& "C:\useApp\Python\myVenv\miniOPEN\Scripts\python.exe" app.py
+```
+
+访问 `http://127.0.0.1:7860`。切换角色会选择对应模型 ID、人物角色卡、知识索引和本地 JSON 会话。要在其他 Python 环境运行，先安装 `requirements.txt` 中的依赖，再用该环境启动 `app.py`。
+
+## Provider 配置
+
+Gradio 按以下配置选择模型提供者：
+
+- `ROLEPLAY_PROVIDER=local`：连接本机五适配器推理服务。可用 `LOCAL_QWEN_BASE_URL` 修改 API 地址。
+- `ROLEPLAY_PROVIDER=demo`：使用固定演示回复，不调用大模型。
+- `ROLEPLAY_PROVIDER=deepseek`：调用 DeepSeek。需设置 `DEEPSEEK_API_KEY`，并可选设置 `DEEPSEEK_BASE_URL` 与 `DEEPSEEK_MODEL`。未显式选择 Provider、但已设置 DeepSeek key 时，应用会自动选择 DeepSeek；否则使用演示 Provider。
+
+API key 只从环境变量或本机 `.env` 读取。`.env` 已被 Git 忽略，不要把真实 key 填进 `.env.example`、源码、终端日志或截图。
+
+## 数据和会话
+
+- 角色卡：`data/coser/characters/`。
+- 分角色知识资料：`data/coser/knowledge/`。
+- 会话文件：`data/conversations.json`。该文件已被 Git 忽略。备份它可以保留本机聊天记录。
+- BM25 对每次提问检索当前角色知识库中排名最高的最多三条正分资料，并把完整段落交给模型。
+
+## 训练目录
+
+Qwen3-1.7B 底座、LLaMA-Factory、五份训练集、配置和适配器位于本机 `D:\SFT`。这些模型与数据不随代码仓库分发。五角色数据准备、逐角色训练及验证见 [训练与数据说明](coser-personas.md)。
