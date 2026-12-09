@@ -19,7 +19,7 @@
 **终端 A 启动模型 API**
 
 ```powershell
-cd D:\SFT
+cd "C:\Users\86180\Desktop\大数据大语言模型作业"
 .\scripts\start_coser_personas.ps1
 ```
 
@@ -75,6 +75,7 @@ DeepSeek Provider 需要在启动终端设置 DEEPSEEK_API_KEY、DEEPSEEK_BASE_U
 
 ## 其他文档
 
+- [项目代码与微调讲解](docs/项目代码与微调讲解.md)
 - [架构说明](docs/architecture.md)
 - [部署说明](docs/deployment.md)
 - [训练数据与角色资料](docs/coser-personas.md)
